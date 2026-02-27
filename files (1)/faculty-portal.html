@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Management System — Faculty</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#2563eb;--accent-h:#1d4ed8;--accent-light:#eff6ff;--accent-mid:#bfdbfe;--bg:#ffffff;--surface:#ffffff;--surface2:#f8fafc;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--success:#16a34a;--warning:#d97706;--danger:#dc2626;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);}
+body{overflow:hidden;}
+#login-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eff6ff 0%,#dbeafe 50%,#eff6ff 100%);}
+#login-screen.hidden{display:none;}
+.lcard{background:#fff;border:1px solid var(--border);border-radius:20px;padding:48px 40px;width:400px;box-shadow:0 20px 60px rgba(37,99,235,.12);}
+.llogo{font-family:'Space Mono',monospace;font-size:26px;color:var(--accent);margin-bottom:4px;}
+.lbadge{display:inline-block;background:var(--accent-light);color:var(--accent);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid var(--accent-mid);margin-bottom:22px;letter-spacing:1px;text-transform:uppercase;}
+.lcard h2{font-size:20px;font-weight:700;margin-bottom:5px;}
+.lsub{color:var(--muted);font-size:13px;margin-bottom:26px;}
+.lfield{margin-bottom:14px;}
+.lfield label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.lfield input{width:100%;background:#f8fafc;border:1.5px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-size:14px;font-family:inherit;}
+.lfield input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.btn-login{display:block;width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;transition:background .2s;}
+.btn-login:hover{background:var(--accent-h);}
+.lhint{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.8;}
+.lhint strong{color:var(--text);}
+.lerr{color:var(--danger);font-size:12px;margin-bottom:10px;min-height:16px;}
+#app{display:none;height:100vh;}
+#app.active{display:flex;}
+.sb{width:235px;min-width:235px;background:#1e3a8a;display:flex;flex-direction:column;height:100vh;overflow-y:auto;}
+.sb-head{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-logo{font-family:'Space Mono',monospace;font-size:17px;color:#fff;font-weight:700;}
+.sb-tag{font-size:11px;color:#93c5fd;margin-top:3px;text-transform:uppercase;letter-spacing:1px;}
+.sb-nav{flex:1;padding:14px 10px;}
+.nl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#93c5fd;padding:0 8px;margin:14px 0 5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;color:#bfdbfe;cursor:pointer;font-size:13px;margin-bottom:2px;text-decoration:none;transition:background .15s,color .15s;}
+.ni:hover{background:rgba(255,255,255,.1);color:#fff;}
+.ni.active{background:rgba(255,255,255,.15);color:#fff;font-weight:600;}
+.ni .ic{font-size:15px;width:18px;text-align:center;}
+.sb-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);}
+.uc{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.uav{width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.uname-d{font-size:13px;font-weight:600;color:#fff;}
+.urole-d{font-size:11px;color:#93c5fd;}
+.btn-lo{width:100%;padding:8px;background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid rgba(220,38,38,.3);border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-lo:hover{background:rgba(220,38,38,.35);}
+.main{flex:1;overflow-y:auto;padding:32px 36px;background:#f1f5f9;}
+.pg{display:none;}
+.pg.active{display:block;animation:fu .25s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.ph{margin-bottom:24px;}
+.ph h1{font-size:24px;font-weight:700;margin-bottom:3px;}
+.ph p{color:var(--muted);font-size:13px;}
+.srow{display:flex;gap:14px;margin-bottom:26px;flex-wrap:wrap;}
+.sbox{flex:1;min-width:140px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.sbox .si{font-size:22px;margin-bottom:8px;}
+.sbox .sv{font-size:26px;font-weight:700;color:var(--accent);font-family:'Space Mono',monospace;}
+.sbox .sl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.4px;}
+.tw{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.tw-h{padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;}
+table{width:100%;border-collapse:collapse;}
+thead{background:#f8fafc;}
+th{padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px;}
+td{padding:11px 16px;font-size:13px;border-bottom:1px solid #f1f5f9;color:var(--text);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#f8fafc;}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.b-ap{background:#dcfce7;color:#16a34a;border:1px solid #bbf7d0;}
+.b-pe{background:#fef9c3;color:#a16207;border:1px solid #fde68a;}
+.b-re{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;}
+.rc{display:inline-block;background:#eff6ff;color:var(--accent);border:1px solid var(--accent-mid);border-radius:20px;font-size:11px;font-weight:600;padding:2px 8px;}
+.bsm{padding:5px 11px;border-radius:6px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;margin-right:3px;transition:background .15s;}
+.bdel{background:#fee2e2;color:#dc2626;border-color:#fecaca;}
+.bdel:hover{background:#fecaca;}
+.mt{margin-top:20px;}
+.emp{text-align:center;padding:32px;color:var(--muted);font-size:13px;}
+.fc{background:#fff;border:1px solid var(--border);border-radius:12px;padding:26px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.fc h3{font-size:14px;font-weight:700;margin-bottom:20px;}
+.arow{display:flex;gap:14px;margin-bottom:14px;}
+.afg{flex:1;display:flex;flex-direction:column;}
+.afb{margin-bottom:14px;}
+.afg label,.afb label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.afg input,.afg select,.afb input,.afb select,.afb textarea{width:100%;background:#f8fafc;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:13px;}
+.afg input:focus,.afg select:focus,.afb input:focus,.afb textarea:focus{outline:none;border-color:var(--accent);background:#fff;}
+.afb textarea{resize:vertical;}
+.btn-submit{display:inline-block;padding:11px 28px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;margin-top:4px;}
+.btn-submit:hover{background:var(--accent-h);}
+/* ANN DISPLAY STYLES */
+.ann-list{display:flex;flex-direction:column;gap:12px;}
+.ann-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.04);position:relative;overflow:hidden;}
+.ann-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.ann-card.p-normal::before{background:var(--accent);}
+.ann-card.p-important::before{background:var(--warning);}
+.ann-card.p-urgent::before{background:var(--danger);}
+.ann-card.p-urgent{background:#fff9f9;}
+.ann-card.p-important{background:#fffdf0;}
+.ann-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:12px;}
+.ann-title{font-size:15px;font-weight:700;color:var(--text);}
+.ann-meta{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap;}
+.ann-body{font-size:13px;color:#374151;line-height:1.65;}
+.ann-foot{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.ptag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.pt-n{background:var(--accent-light);color:var(--accent);border:1px solid var(--accent-mid);}
+.pt-i{background:#fef9c3;color:#92400e;border:1px solid #fde68a;}
+.pt-u{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;}
+/* CALENDAR */
+.cw{background:#fff;border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.cn{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.cn h3{font-size:15px;font-weight:600;font-family:'Space Mono',monospace;}
+.cb{background:#f8fafc;border:1.5px solid var(--border);color:var(--text);padding:6px 13px;border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;font-weight:500;}
+.cb:hover{border-color:var(--accent);color:var(--accent);}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cdn{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;}
+.cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid transparent;color:var(--muted);}
+.cd:hover{border-color:var(--border);}
+.cd.today{background:var(--accent);color:#fff;font-weight:700;}
+.cd.other{opacity:.3;}
+.cd.hev{border-color:var(--accent-mid);color:var(--accent);font-weight:600;background:var(--accent-light);}
+.toast{position:fixed;bottom:20px;right:20px;background:#1e293b;color:#fff;padding:12px 18px;border-radius:9px;font-size:13px;z-index:99999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{background:#15803d;}
+.toast.er{background:#dc2626;}
+/* BADGE NEW */
+.new-badge{display:inline-block;background:#fee2e2;color:#dc2626;font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;border:1px solid #fecaca;vertical-align:middle;margin-left:4px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="lcard">
+    <div class="llogo">Event Management System</div>
+    <div class="lbadge">Faculty</div>
+    <h2>Faculty Sign In</h2>
+    <p class="lsub">Manage events, volunteers, resources and venues.</p>
+    <div class="lerr" id="lerr"></div>
+    <div class="lfield"><label>Username</label><input type="text" id="un" placeholder="e.g. faculty" autocomplete="off"></div>
+    <div class="lfield"><label>Password</label><input type="password" id="pw" placeholder="Password"></div>
+    <button class="btn-login" id="btn-login">Sign In</button>
+    <div class="lhint"><strong>Demo:</strong> faculty / 123</div>
+  </div>
+</div>
+<div id="app">
+  <aside class="sb">
+    <div class="sb-head"><div class="sb-logo">Event Management System</div><div class="sb-tag">Faculty</div></div>
+    <nav class="sb-nav">
+      <div class="nl">Menu</div>
+      <a class="ni active" id="nav-dash"><span class="ic">📊</span> Dashboard</a>
+      <a class="ni" id="nav-events"><span class="ic">📅</span> Manage Events</a>
+      <a class="ni" id="nav-regs"><span class="ic">📋</span> Registrations</a>
+      <a class="ni" id="nav-vols"><span class="ic">🙋</span> Volunteers</a>
+      <a class="ni" id="nav-res"><span class="ic">📦</span> Resources</a>
+      <a class="ni" id="nav-ven"><span class="ic">🏛️</span> Venues</a>
+      <a class="ni" id="nav-ann"><span class="ic">📢</span> Announcements <span id="ann-nb" style="display:none;" class="new-badge">NEW</span></a>
+      <a class="ni" id="nav-cal"><span class="ic">📆</span> Calendar</a>
+      <div class="nl" style="margin-top:18px;">Other Portals</div>
+      <a class="ni" href="student-portal.html"><span class="ic">🎓</span> Student Portal</a>
+      <a class="ni" href="admin-portal.html"><span class="ic">⚙️</span> Admin Portal</a>
+    </nav>
+    <div class="sb-foot">
+      <div class="uc"><div class="uav">🏫</div><div><div class="uname-d" id="uname">—</div><div class="urole-d">Faculty</div></div></div>
+      <button class="btn-lo" id="btn-logout">Sign Out</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="pg active" id="pg-dash">
+      <div class="ph"><h1>Faculty Dashboard</h1><p>Overview of your events and activities</p></div>
+      <div class="srow">
+        <div class="sbox"><div class="si">📅</div><div class="sv" id="f-tot">0</div><div class="sl">My Events</div></div>
+        <div class="sbox"><div class="si">✅</div><div class="sv" id="f-app">0</div><div class="sl">Approved</div></div>
+        <div class="sbox"><div class="si">⏳</div><div class="sv" id="f-pen">0</div><div class="sl">Pending</div></div>
+        <div class="sbox"><div class="si">📋</div><div class="sv" id="f-reg">0</div><div class="sl">Registrations</div></div>
+        <div class="sbox"><div class="si">📢</div><div class="sv" id="f-ann">0</div><div class="sl">Announcements</div></div>
+      </div>
+      <p style="font-size:14px;font-weight:600;margin-bottom:12px;">My Recent Events</p>
+      <div class="tw"><table><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Registrations</th></tr></thead><tbody id="dash-tb"></tbody></table></div>
+    </div>
+    <div class="pg" id="pg-events">
+      <div class="ph"><h1>Manage Events</h1><p>Create and manage your campus events</p></div>
+      <div class="fc">
+        <h3>➕ Create New Event</h3>
+        <div class="arow">
+          <div class="afg"><label>Event Title *</label><input type="text" id="ev-title" placeholder="e.g. Tech Summit 2026"></div>
+          <div class="afg"><label>Category *</label><select id="ev-cat"><option value="">-- Select Category --</option><option value="Academic">Academic</option><option value="Sports">Sports</option><option value="Cultural">Cultural</option><option value="Workshop">Workshop</option><option value="General">General</option></select></div>
+        </div>
+        <div class="arow">
+          <div class="afg"><label>Date *</label><input type="date" id="ev-date"></div>
+          <div class="afg"><label>Time *</label><input type="time" id="ev-time"></div>
+        </div>
+        <div class="arow">
+          <div class="afg"><label>Location *</label><input type="text" id="ev-loc" placeholder="e.g. Main Auditorium"></div>
+          <div class="afg"><label>Capacity *</label><input type="number" id="ev-cap" min="1" placeholder="e.g. 200"></div>
+        </div>
+        <div class="afb"><label>Budget (₱)</label><input type="number" id="ev-bud" min="0" placeholder="0"></div>
+        <div class="afb"><label>Description</label><textarea id="ev-desc" rows="3" placeholder="Describe your event…"></textarea></div>
+        <button class="btn-submit" id="btn-create-ev">Create Event</button>
+      </div>
+      <div class="tw mt"><div class="tw-h">Your Events</div>
+        <table><thead><tr><th>Title</th><th>Date</th><th>Location</th><th>Category</th><th>Status</th><th>Registrations</th><th>Actions</th></tr></thead><tbody id="ev-tb"></tbody></table>
+      </div>
+    </div>
+    <div class="pg" id="pg-regs">
+      <div class="ph"><h1>Student Registrations</h1><p>Students who signed up for your events</p></div>
+      <div class="tw"><table><thead><tr><th>Student</th><th>Event</th><th>Event Date</th><th>Registered On</th></tr></thead><tbody id="regs-tb"></tbody></table></div>
+    </div>
+    <div class="pg" id="pg-vols">
+      <div class="ph"><h1>Volunteer Management</h1><p>Assign volunteers to your events</p></div>
+      <div class="fc"><h3>Assign Volunteer</h3>
+        <div class="arow"><div class="afg"><label>Full Name *</label><input type="text" id="vn" placeholder="Full name"></div><div class="afg"><label>Email *</label><input type="email" id="ve" placeholder="email@example.com"></div></div>
+        <div class="arow"><div class="afg"><label>Event *</label><select id="vev"><option value="">-- Select event --</option></select></div><div class="afg"><label>Task *</label><input type="text" id="vt" placeholder="e.g. Registration Desk"></div></div>
+        <button class="btn-submit" id="btn-assign-vol">Assign Volunteer</button>
+      </div>
+      <div class="tw mt"><div class="tw-h">Assigned Volunteers</div><table><thead><tr><th>Name</th><th>Email</th><th>Event</th><th>Task</th><th>Actions</th></tr></thead><tbody id="vol-tb"></tbody></table></div>
+    </div>
+    <div class="pg" id="pg-res">
+      <div class="ph"><h1>Resources</h1><p>Track equipment and supplies for your events</p></div>
+      <div class="fc"><h3>Add Resource</h3>
+        <div class="arow"><div class="afg"><label>Resource Name *</label><input type="text" id="rn" placeholder="e.g. Projector"></div><div class="afg"><label>Type *</label><select id="rt"><option value="">-- Select Type --</option><option value="Equipment">Equipment</option><option value="Supplies">Supplies</option><option value="Furniture">Furniture</option><option value="AV/Tech">AV/Tech</option></select></div></div>
+        <div class="arow"><div class="afg"><label>Quantity *</label><input type="number" id="rq" min="1" placeholder="1"></div><div class="afg"><label>Event *</label><select id="rev"><option value="">-- Select event --</option></select></div></div>
+        <button class="btn-submit" id="btn-add-res">Add Resource</button>
+      </div>
+      <div class="tw mt"><div class="tw-h">Resources List</div><table><thead><tr><th>Name</th><th>Type</th><th>Qty</th><th>Event</th><th>Actions</th></tr></thead><tbody id="res-tb"></tbody></table></div>
+    </div>
+    <div class="pg" id="pg-ven">
+      <div class="ph"><h1>Venue Reservations</h1><p>Reserve venues for your events</p></div>
+      <div class="fc"><h3>Reserve Venue</h3>
+        <div class="arow"><div class="afg"><label>Venue Name *</label><input type="text" id="vnn" placeholder="e.g. Main Hall"></div><div class="afg"><label>Event *</label><select id="vev2"><option value="">-- Select event --</option></select></div></div>
+        <div class="arow"><div class="afg"><label>Capacity *</label><input type="number" id="vca" min="1" placeholder="200"></div><div class="afg"><label>Date *</label><input type="date" id="vda"></div></div>
+        <button class="btn-submit" id="btn-reserve-ven">Reserve Venue</button>
+      </div>
+      <div class="tw mt"><div class="tw-h">Reservations</div><table><thead><tr><th>Venue</th><th>Event</th><th>Date</th><th>Capacity</th><th>Actions</th></tr></thead><tbody id="ven-tb"></tbody></table></div>
+    </div>
+    <!-- ANNOUNCEMENTS PAGE (READ-ONLY) -->
+    <div class="pg" id="pg-ann">
+      <div class="ph"><h1>📢 Announcements</h1><p>System announcements from the administration</p></div>
+      <div id="ann-empty" class="emp" style="display:none;">No announcements at this time.</div>
+      <div class="ann-list" id="ann-list"></div>
+    </div>
+    <div class="pg" id="pg-cal">
+      <div class="ph"><h1>Event Calendar</h1><p>Your events in calendar view</p></div>
+      <div class="cw">
+        <div class="cn"><button class="cb" id="cal-prev">← Prev</button><h3 id="cal-lbl">—</h3><button class="cb" id="cal-next">Next →</button></div>
+        <div class="cgrid" id="cal-wd"></div>
+        <div class="cgrid" id="cal-days"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var KEYS={EV:'eventhub_events',US:'eventhub_users',RG:'eventhub_registrations',VO:'eventhub_volunteers',RS:'eventhub_resources',VN:'eventhub_venues',AN:'eventhub_announcements'};
+function ld(k){try{var d=localStorage.getItem(k);return d?JSON.parse(d):[];}catch(e){return[];}}
+function sd(k,a){localStorage.setItem(k,JSON.stringify(a));}
+function seedData(){
+  if(!localStorage.getItem(KEYS.EV))sd(KEYS.EV,[{id:'evt_001',title:'Annual Tech Summit 2026',date:'2026-03-15',time:'09:00',location:'Main Auditorium',description:'Technology summit.',organizer:'faculty',organizerName:'Dr. Jane Faculty',category:'Academic',capacity:500,status:'approved',budget:50000,createdAt:'2026-02-01'},{id:'evt_002',title:'Campus Fun Run 5K',date:'2026-03-22',time:'06:00',location:'Campus Grounds',description:'Community run.',organizer:'faculty',organizerName:'Dr. Jane Faculty',category:'Sports',capacity:200,status:'approved',budget:20000,createdAt:'2026-02-05'},{id:'evt_003',title:'Cultural Night 2026',date:'2026-04-10',time:'18:00',location:'University Theater',description:'Cultural performances.',organizer:'faculty',organizerName:'Dr. Jane Faculty',category:'Cultural',capacity:300,status:'approved',budget:35000,createdAt:'2026-02-10'}]);
+  if(!localStorage.getItem(KEYS.US))sd(KEYS.US,[{username:'student',password:'123',role:'student',name:'John Student',email:'student@uni.edu',status:'active'},{username:'student2',password:'123',role:'student',name:'Maria Santos',email:'student2@uni.edu',status:'active'},{username:'faculty',password:'123',role:'faculty',name:'Dr. Jane Faculty',email:'faculty@uni.edu',status:'active'},{username:'admin',password:'123',role:'admin',name:'Admin User',email:'admin@uni.edu',status:'active'}]);
+  [KEYS.RG,KEYS.VO,KEYS.RS,KEYS.VN,KEYS.AN].forEach(function(k){if(!localStorage.getItem(k))sd(k,[]);});
+}
+var CU=null;
+function gf(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+function rf(id){var el=document.getElementById(id);if(!el)return;if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';}
+function myEvs(){return ld(KEYS.EV).filter(function(e){return e.organizer===CU.username;});}
+function regCount(id){return ld(KEYS.RG).filter(function(r){return r.eventId===id;}).length;}
+function mkBadge(s){var m={approved:'b-ap',pending:'b-pe',rejected:'b-re'};return'<span class="badge '+(m[s]||'b-pe')+'">'+s+'</span>';}
+function toast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'ok');setTimeout(function(){t.classList.remove('show');},3200);}
+function fillDD(){var evs=myEvs();var html='<option value="">-- Select event --</option>';evs.forEach(function(e){html+='<option value="'+e.id+'">'+e.title+'</option>';});['vev','rev','vev2'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=html;});}
+function showPage(id){document.querySelectorAll('.pg').forEach(function(el){el.classList.remove('active');});document.querySelectorAll('.ni').forEach(function(el){el.classList.remove('active');});document.getElementById('pg-'+id).classList.add('active');var nav=document.getElementById('nav-'+id);if(nav)nav.classList.add('active');}
+function doLogin(){
+  var u=gf('un'),p=gf('pw');var err=document.getElementById('lerr');err.textContent='';
+  if(!u||!p){err.textContent='Please fill both fields.';return;}
+  var found=null,users=ld(KEYS.US);
+  for(var i=0;i<users.length;i++){if(users[i].username===u&&users[i].password===p&&users[i].role==='faculty'){found=users[i];break;}}
+  if(!found){err.textContent='Invalid credentials or not a faculty account.';return;}
+  CU=found;document.getElementById('login-screen').classList.add('hidden');document.getElementById('app').classList.add('active');document.getElementById('uname').textContent=CU.name;
+  fillDD();checkAnnBadge();renderDash();
+}
+function doLogout(){CU=null;document.getElementById('login-screen').classList.remove('hidden');document.getElementById('app').classList.remove('active');document.getElementById('un').value='';document.getElementById('pw').value='';document.getElementById('lerr').textContent='';}
+function checkAnnBadge(){
+  var anns=getVisibleAnns();
+  var nb=document.getElementById('ann-nb');
+  if(nb)nb.style.display=anns.length?'inline':'none';
+}
+function getVisibleAnns(){
+  var anns=ld(KEYS.AN);
+  return anns.filter(function(a){return a.audience==='all'||a.audience==='faculty';});
+}
+function renderDash(){
+  showPage('dash');var evs=myEvs(),myIds=evs.map(function(e){return e.id;}),regs=ld(KEYS.RG).filter(function(r){return myIds.indexOf(r.eventId)!==-1;});
+  document.getElementById('f-tot').textContent=evs.length;document.getElementById('f-app').textContent=evs.filter(function(e){return e.status==='approved';}).length;document.getElementById('f-pen').textContent=evs.filter(function(e){return e.status==='pending';}).length;document.getElementById('f-reg').textContent=regs.length;document.getElementById('f-ann').textContent=getVisibleAnns().length;
+  var tb=document.getElementById('dash-tb');
+  if(!evs.length){tb.innerHTML='<tr><td colspan="4" class="emp">No events yet.</td></tr>';return;}
+  tb.innerHTML=evs.slice(0,6).map(function(e){return'<tr><td><strong>'+e.title+'</strong></td><td>'+e.date+'</td><td>'+mkBadge(e.status)+'</td><td><span class="rc">'+regCount(e.id)+'/'+e.capacity+'</span></td></tr>';}).join('');
+}
+function doCreateEvent(){
+  var title=gf('ev-title'),category=gf('ev-cat'),date=gf('ev-date'),time=gf('ev-time'),location=gf('ev-loc'),capacity=gf('ev-cap');
+  if(!title){toast('Event title is required.','er');return;}if(!category){toast('Please select a category.','er');return;}if(!date){toast('Please select a date.','er');return;}if(!time){toast('Please select a time.','er');return;}if(!location){toast('Location is required.','er');return;}if(!capacity||parseInt(capacity)<1){toast('Please enter a valid capacity.','er');return;}
+  var newEv={id:'evt_'+Date.now(),title:title,category:category,date:date,time:time,location:location,capacity:parseInt(capacity),budget:parseInt(gf('ev-bud'))||0,description:document.getElementById('ev-desc').value.trim(),organizer:CU.username,organizerName:CU.name,status:'pending',createdAt:new Date().toISOString().split('T')[0]};
+  var all=ld(KEYS.EV);all.push(newEv);sd(KEYS.EV,all);
+  toast('Event created! Pending admin approval.','ok');['ev-title','ev-date','ev-time','ev-loc','ev-cap','ev-bud','ev-desc'].forEach(rf);rf('ev-cat');renderEvList();fillDD();renderDash();showPage('events');
+}
+function renderEvList(){showPage('events');fillDD();var evs=myEvs(),tb=document.getElementById('ev-tb');if(!evs.length){tb.innerHTML='<tr><td colspan="7" class="emp">No events yet.</td></tr>';return;}tb.innerHTML=evs.map(function(e){return'<tr><td><strong>'+e.title+'</strong></td><td>'+e.date+'</td><td>'+e.location+'</td><td>'+e.category+'</td><td>'+mkBadge(e.status)+'</td><td><span class="rc">'+regCount(e.id)+'/'+e.capacity+'</span></td><td><button class="bsm bdel" onclick="deleteEvent(\''+e.id+'\')">Delete</button></td></tr>';}).join('');}
+function deleteEvent(id){if(!confirm('Delete this event?'))return;sd(KEYS.EV,ld(KEYS.EV).filter(function(e){return e.id!==id;}));toast('Event deleted.','er');renderEvList();fillDD();renderDash();showPage('events');}
+function renderRegs(){showPage('regs');var myIds=myEvs().map(function(e){return e.id;}),regs=ld(KEYS.RG).filter(function(r){return myIds.indexOf(r.eventId)!==-1;}),tb=document.getElementById('regs-tb');if(!regs.length){tb.innerHTML='<tr><td colspan="4" class="emp">No student registrations yet.</td></tr>';return;}tb.innerHTML=regs.map(function(r){return'<tr><td>'+r.studentName+'</td><td>'+r.eventTitle+'</td><td>'+r.eventDate+'</td><td>'+(r.registeredAt||'').split('T')[0]+'</td></tr>';}).join('');}
+function assignVol(){var name=gf('vn'),email=gf('ve'),evId=gf('vev'),task=gf('vt');if(!name||!email||!evId||!task){toast('Please fill all volunteer fields.','er');return;}var ev=ld(KEYS.EV).find(function(e){return e.id===evId;});var vols=ld(KEYS.VO);vols.push({id:'vol_'+Date.now(),name:name,email:email,eventId:evId,eventTitle:ev?ev.title:evId,task:task,assignedBy:CU.username});sd(KEYS.VO,vols);toast('Volunteer assigned!','ok');['vn','ve','vt'].forEach(rf);rf('vev');renderVols();}
+function renderVols(){showPage('vols');fillDD();var myIds=myEvs().map(function(e){return e.id;}),vols=ld(KEYS.VO).filter(function(v){return myIds.indexOf(v.eventId)!==-1;}),tb=document.getElementById('vol-tb');if(!vols.length){tb.innerHTML='<tr><td colspan="5" class="emp">No volunteers assigned yet.</td></tr>';return;}tb.innerHTML=vols.map(function(v){return'<tr><td>'+v.name+'</td><td>'+v.email+'</td><td>'+v.eventTitle+'</td><td>'+v.task+'</td><td><button class="bsm bdel" onclick="deleteVol(\''+v.id+'\')">Remove</button></td></tr>';}).join('');}
+function deleteVol(id){if(!confirm('Remove volunteer?'))return;sd(KEYS.VO,ld(KEYS.VO).filter(function(v){return v.id!==id;}));toast('Volunteer removed.','er');renderVols();}
+function addRes(){var name=gf('rn'),type=gf('rt'),qty=gf('rq'),evId=gf('rev');if(!name||!type||!qty||!evId){toast('Please fill all resource fields.','er');return;}var ev=ld(KEYS.EV).find(function(e){return e.id===evId;});var res=ld(KEYS.RS);res.push({id:'res_'+Date.now(),name:name,type:type,qty:parseInt(qty),eventId:evId,eventTitle:ev?ev.title:evId,addedBy:CU.username});sd(KEYS.RS,res);toast('Resource added!','ok');['rn','rq'].forEach(rf);rf('rt');rf('rev');renderResList();}
+function renderResList(){showPage('res');fillDD();var myIds=myEvs().map(function(e){return e.id;}),res=ld(KEYS.RS).filter(function(r){return myIds.indexOf(r.eventId)!==-1;}),tb=document.getElementById('res-tb');if(!res.length){tb.innerHTML='<tr><td colspan="5" class="emp">No resources added yet.</td></tr>';return;}tb.innerHTML=res.map(function(r){return'<tr><td>'+r.name+'</td><td>'+r.type+'</td><td>'+r.qty+'</td><td>'+r.eventTitle+'</td><td><button class="bsm bdel" onclick="deleteRes(\''+r.id+'\')">Remove</button></td></tr>';}).join('');}
+function deleteRes(id){if(!confirm('Remove resource?'))return;sd(KEYS.RS,ld(KEYS.RS).filter(function(r){return r.id!==id;}));toast('Resource removed.','er');renderResList();}
+function reserveVen(){var name=gf('vnn'),evId=gf('vev2'),cap=gf('vca'),date=gf('vda');if(!name||!evId||!cap||!date){toast('Please fill all venue fields.','er');return;}var ev=ld(KEYS.EV).find(function(e){return e.id===evId;});var ven=ld(KEYS.VN);ven.push({id:'ven_'+Date.now(),name:name,eventId:evId,eventTitle:ev?ev.title:evId,capacity:parseInt(cap),date:date,reservedBy:CU.username});sd(KEYS.VN,ven);toast('Venue reserved!','ok');['vnn','vca','vda'].forEach(rf);rf('vev2');renderVenList();}
+function renderVenList(){showPage('ven');fillDD();var myIds=myEvs().map(function(e){return e.id;}),ven=ld(KEYS.VN).filter(function(v){return myIds.indexOf(v.eventId)!==-1;}),tb=document.getElementById('ven-tb');if(!ven.length){tb.innerHTML='<tr><td colspan="5" class="emp">No venues reserved yet.</td></tr>';return;}tb.innerHTML=ven.map(function(v){return'<tr><td>'+v.name+'</td><td>'+v.eventTitle+'</td><td>'+v.date+'</td><td>'+v.capacity+'</td><td><button class="bsm bdel" onclick="deleteVen(\''+v.id+'\')">Cancel</button></td></tr>';}).join('');}
+function deleteVen(id){if(!confirm('Cancel reservation?'))return;sd(KEYS.VN,ld(KEYS.VN).filter(function(v){return v.id!==id;}));toast('Reservation cancelled.','er');renderVenList();}
+function ptag(p){var c={normal:'pt-n',important:'pt-i',urgent:'pt-u'};var l={normal:'Normal',important:'⚠️ Important',urgent:'🔴 Urgent'};return'<span class="ptag '+(c[p]||'pt-n')+'">'+(l[p]||p)+'</span>';}
+function renderAnn(){
+  showPage('ann');
+  document.getElementById('ann-nb').style.display='none';
+  var anns=getVisibleAnns();
+  var list=document.getElementById('ann-list');
+  document.getElementById('ann-empty').style.display=anns.length?'none':'block';
+  list.innerHTML=anns.map(function(a){
+    var d=new Date(a.postedAt);var ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    var exp=a.expiry?'<span style="color:var(--warning);font-size:11px;">⏳ Expires '+a.expiry+'</span>':'';
+    return'<div class="ann-card p-'+a.priority+'">'
+      +'<div class="ann-hdr"><div class="ann-title">'+a.title+'</div></div>'
+      +'<div class="ann-meta"><span>📅 '+ds+'</span><span>👤 '+a.postedBy+'</span>'+exp+'</div>'
+      +'<div class="ann-body">'+a.body.replace(/\n/g,'<br>')+'</div>'
+      +'<div class="ann-foot">'+ptag(a.priority)+'</div>'
+      +'</div>';
+  }).join('');
+}
+var calDate=new Date();
+function renderCal(){showPage('cal');var yr=calDate.getFullYear(),mo=calDate.getMonth();document.getElementById('cal-lbl').textContent=calDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});var wdHtml='';['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function(d){wdHtml+='<div class="cdn">'+d+'</div>';});document.getElementById('cal-wd').innerHTML=wdHtml;var evs=myEvs(),first=new Date(yr,mo,1).getDay(),days=new Date(yr,mo+1,0).getDate(),prev=new Date(yr,mo,0).getDate(),html='';for(var i=first-1;i>=0;i--)html+='<div class="cd other">'+(prev-i)+'</div>';for(var d=1;d<=days;d++){var ds=yr+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');var hev=evs.some(function(e){return e.date===ds;});var isToday=new Date().toDateString()===new Date(yr,mo,d).toDateString();html+='<div class="cd'+(isToday?' today':(hev?' hev':''))+'">'+d+'</div>';}var rem=42-(first+days);for(var x=1;x<=rem;x++)html+='<div class="cd other">'+x+'</div>';document.getElementById('cal-days').innerHTML=html;}
+window.onload=function(){
+  seedData();
+  document.getElementById('btn-login').onclick=doLogin;
+  document.getElementById('pw').onkeydown=function(e){if(e.key==='Enter')doLogin();};
+  document.getElementById('un').onkeydown=function(e){if(e.key==='Enter')doLogin();};
+  document.getElementById('btn-logout').onclick=doLogout;
+  document.getElementById('nav-dash').onclick=renderDash;
+  document.getElementById('nav-events').onclick=renderEvList;
+  document.getElementById('nav-regs').onclick=renderRegs;
+  document.getElementById('nav-vols').onclick=renderVols;
+  document.getElementById('nav-res').onclick=renderResList;
+  document.getElementById('nav-ven').onclick=renderVenList;
+  document.getElementById('nav-ann').onclick=renderAnn;
+  document.getElementById('nav-cal').onclick=renderCal;
+  document.getElementById('btn-create-ev').onclick=doCreateEvent;
+  document.getElementById('btn-assign-vol').onclick=assignVol;
+  document.getElementById('btn-add-res').onclick=addRes;
+  document.getElementById('btn-reserve-ven').onclick=reserveVen;
+  document.getElementById('cal-prev').onclick=function(){calDate.setMonth(calDate.getMonth()-1);renderCal();};
+  document.getElementById('cal-next').onclick=function(){calDate.setMonth(calDate.getMonth()+1);renderCal();};
+};
+</script>
+</body>
+</html>
